@@ -1,0 +1,24 @@
+name: probe-check
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        required: true
+      name:
+        required: true
+      conclusion:
+        required: true
+permissions:
+  checks: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: post a check run to the given sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+          NAME: ${{ inputs.name }}
+          CONC: ${{ inputs.conclusion }}
+          REPO: ${{ github.repository }}
+        run: gh api "repos/$REPO/check-runs" -f head_sha="$SHA" -f name="$NAME" -f status=completed -f conclusion="$CONC"
